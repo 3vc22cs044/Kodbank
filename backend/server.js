@@ -13,7 +13,16 @@ const SECRET_KEY = process.env.JWT_SECRET || 'kodbank_secret_key_123';
 app.get('/api/ping', (req, res) => res.json({ status: 'ok' }));
 app.use(express.json());
 app.use(cookieParser());
-app.use(cors({ origin: 'http://localhost:5173', credentials: true }));
+app.use(cors({ 
+    origin: function(origin, callback) {
+        if (!origin || /^http:\/\/localhost:\d+$/.test(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error('Not allowed by CORS'));
+        }
+    }, 
+    credentials: true 
+}));
 
 // Register Endpoint
 app.post('/api/register', async (req, res) => {
